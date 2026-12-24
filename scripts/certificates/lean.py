@@ -3,6 +3,7 @@
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -15,6 +16,11 @@ from .sandbox import sandbox_command
 
 FORMAL_DIR = pathlib.Path("formal")
 CHECK_LEAN_SCRIPT = pathlib.Path("scripts/check_lean.lean")
+
+# Imports of the libraries that come with Mathlib but aren't in its cache
+UNCACHED_IMPORT = re.compile(
+    r"^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?((?:Archive|Counterexamples)(?:\.\w+)+)", re.MULTILINE
+)
 
 
 def check_lean(certs: list[Mapping[str, Any]], build: bool = True) -> dict[str, str]:
@@ -88,6 +94,15 @@ def lean_arg(arg: int | list[list[int]]) -> str:
     return "[" + ", ".join(f"({c}, {m})" for c, m in arg) + "]"
 
 
+def uncached_imports() -> list[str]:
+    """Modules the project imports from Mathlib's Archive and Counterexamples,
+    which `lake exe cache get` doesn't fetch."""
+    return sorted({
+        module for path in (FORMAL_DIR / "LeapsInBounds").rglob("*.lean")
+        for module in UNCACHED_IMPORT.findall(path.read_text(encoding="utf-8"))
+    })
+
+
 def build_proofs(modules: list[str]) -> str | None:
     """Compile proof modules, returning the output if that fails.
 
@@ -95,11 +110,15 @@ def build_proofs(modules: list[str]) -> str | None:
     only to the project's build directory. That directory also holds the
     compiled statements, which say what the proofs have to prove, so they're
     built first, outside the sandbox, and put back afterwards along with
-    everything else there that isn't a compiled proof."""
+    everything else there that isn't a compiled proof.
+
+    Modules that Mathlib's cache lacks are also built first, since they're
+    compiled into Mathlib's directory, which the sandbox can't write to. They
+    are Mathlib's own code, not the submission's."""
     statements = sorted(
         f"LeapsInBounds.Statements.{path.stem}" for path in (FORMAL_DIR / "LeapsInBounds/Statements").glob("*.lean")
     )
-    result = subprocess.run(["lake", "build", *statements], cwd=FORMAL_DIR, capture_output=True, text=True)
+    result = subprocess.run(["lake", "build", *statements, *uncached_imports()], cwd=FORMAL_DIR, capture_output=True, text=True)
     if result.returncode != 0:
         return result.stdout + result.stderr
     formal = FORMAL_DIR.resolve()
