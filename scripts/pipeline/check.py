@@ -105,8 +105,9 @@ def check(
         prepare_lean(base, merged)
     verified, failed, warnings = verify(certificates, jobs)
     for cert_id, error in failed.items():
-        # Out of time or without a tool isn't the contributor's to fix
-        ours = "needs a sandbox" in error or "took more than" in error
+        # Out of time, without a tool or stopped by the sandbox isn't the
+        # contributor's to fix
+        ours = any(text in error.lower() for text in ("needs a sandbox", "took more than", "read-only file system"))
         facts.add("hold" if ours else "ask", f"`{cert_id}` didn't pass its check:\n\n```\n{shorten(error)}\n```")
     return facts, verified, warnings
 

@@ -11,12 +11,14 @@ import tempfile
 import unittest
 from unittest import mock
 
-from . import act, queue
+from certificates import lean
+
+from . import act, check, queue
 from .decide import MAX_ASKS, Conversation, Decision, decide
 from .github import git, merge_commit
 from .queue import PullRequest, waits_for
 from .review import shorten_diff
-from .rules import check_rules
+from .rules import Facts, check_rules
 
 UTC = datetime.timezone.utc
 NOW = datetime.datetime(2026, 12, 23, 12, tzinfo=UTC)
@@ -270,6 +272,34 @@ class Rules(unittest.TestCase):
         self.write("scripts/x.py", "two")
         self.commit()
         self.assertEqual(merge_commit(self.repo, self.tmp / "merged", "main", "other"), ["scripts/x.py"])
+
+
+class Verify(unittest.TestCase):
+    def test_uncached_imports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proofs = pathlib.Path(tmp) / "LeapsInBounds/Proofs"
+            proofs.mkdir(parents=True)
+            (proofs / "A.lean").write_text(
+                "module\n\npublic import Mathlib.Tactic\nimport Archive.Sensitivity\n"
+                "public import Counterexamples.Phillips\n-- import Archive.Comment\n"
+            )
+            (proofs / "B.lean").write_text("import Archive.Sensitivity\nimport LeapsInBounds.Proofs.Archive.C\n")
+            with mock.patch.object(lean, "FORMAL_DIR", pathlib.Path(tmp)):
+                self.assertEqual(lean.uncached_imports(), ["Archive.Sensitivity", "Counterexamples.Phillips"])
+
+    def test_whose_failure(self):
+        for error, action in [
+            ("lake build failed:\nerror: read-only file system (error code: 30)", "hold"),
+            ("lake build failed:\nerror: unsolved goals", "ask"),
+        ]:
+            with (
+                mock.patch.object(check, "check_rules", return_value=Facts()),
+                mock.patch.object(check, "structure_errors", return_value=""),
+                mock.patch.object(check, "to_verify", return_value={}),
+                mock.patch.object(check, "verify", return_value=({}, {"a": error}, [])),
+            ):
+                facts, _, _ = check.check(pathlib.Path(), pathlib.Path(), "someone", None, 1)
+            self.assertEqual(check.outcome(facts), action)
 
 
 class Review(unittest.TestCase):
