@@ -11533,6 +11533,20 @@ maksimovic-2018:
   notes: "Theorem 9: 45 strongly regular (50, 21, 8, 9) graphs, adjacency data in its reference 23: https://www.math.uniri.hr/~mmaksimovic/srg50.txt."
   added_by: iFrav
 
+covering-repository-2026-10-24:
+  string: "The Covering Repository (coveringrepository.com), table of covering designs as downloaded on 2026-10-24: C(15,7,5) <= 186."
+  date: "2026-10-24"
+  url: "https://www.coveringrepository.com"
+  notes: "Dated by a download of the table: the site itself is closed to automated access and wasn't read here. The value was read in van-staden-2026-covering-design-records. The covering may be older than the download, and that source doesn't name its finder."
+  added_by: BIOSxDELIRIUM
+
+van-staden-2026-covering-design-records:
+  string: "W. van Staden, covering-design-records, GitHub repository WynandVStaden/covering-design-records, commit 46e52dd (2026-10-25)."
+  date: "2026-10-25"
+  url: "https://github.com/WynandVStaden/covering-design-records/blob/46e52ddaf4738ef34fbf82df3f2b49447fcd2132/baselines/random_sample/order_plain.tsv"
+  notes: "Lists entries of the Covering Repository's table in a random order, with their sizes, for t >= 3 and 10 to 2000 blocks, except those held by the author's own coverings. PROTOCOL.md in the same directory says that the table was downloaded on 2026-10-24 at 23:06. C(15,7,5) <= 186 is the row 't=5 41 15 7 5 5 186'."
+  added_by: BIOSxDELIRIUM
+
 la-jolla-covering-repository:
   string: "D. M. Gordon, La Jolla Covering Repository, frozen after 2026-03-01, released as La Jolla Coverings Repository v1.2.1 (Zenodo, 2026-11-10), doi:10.5281/zenodo.24119701, retrieved 2026-12-17."
   date: "2026-03-01"

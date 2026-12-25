@@ -39,7 +39,5 @@ For (10,5,3), (12,6,3) and (14,7,3), counting incidences at the candidate sizes 
 
 ## Ideas not yet tried
 
-- coveringrepository.com lists C(15,7,5) <= 186 against the repository's 189, with no covering available to automated access; a covering of that size would be a certificate.
-
 - Lower bounds above the Schönheim bound in Lean: an exhaustive search up to symmetry whose result is checked in Lean.
 - Upper bounds below the repository's records: local search on blocks (simulated annealing or tabu, as the repository's contributors used), and coverings invariant under a cyclic or affine group, which the repository's 'hill-climb on cyclic orbits' and 'affine orbits' entries used.
